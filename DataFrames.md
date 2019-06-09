@@ -19,11 +19,12 @@ DataFrame df = new DefaultDataFrame();
 ```
 The above code will construct an empty non-nullable DataFrame. It has no columns. You could do the following to add a couple of labeled columns:
 ```
-df.addColumn("col1", new IntColumn());
-df.addColumn("col2", new StringColumn());
-df.addColumn("col3", new FloatColumn());
+df.addColumn(new IntColumn("col1"));
+df.addColumn(new StringColumn("col2"));
+df.addColumn(new FloatColumn("col3"));
 ```
-Obviously, the first argument to *addColumn()* is the name of the column to add, and the second argument is the concrete column type.  
+Obviously, the argument to *addColumn()* is the column to add, and the argument to the constructor of each concrete column type is the name by which you wish to reference that column when performing queries etc.
+
 So far, so good. But our DataFrame is still empty and since an empty DataFrame is not particularly useful, let's add a couple of rows to it:
 ```
 df.addRow(new Object[]{222, "bla", 12.78f});
@@ -56,10 +57,10 @@ System.out.println(df.columns());
 
 Because a column is just a vector of things, we could have created the exact same DataFrame through a constructor like this:
 ```
-DataFrame df = new DefaultDataFrame(new String[]{"col1", "col2", "col3"}, 
-	new IntColumn(new int[]{222, 333, 444, 555}),
-	new StringColumn(new String[]{"bla", "blub", "Sandwich", "some text"}),
-	new FloatColumn(new float[]{12.78f, 74.21f, 10.6847f, 3.14159f}));
+DataFrame df = new DefaultDataFrame(
+	new IntColumn("col1", new int[]{222, 333, 444, 555}),
+	new StringColumn("col2", new String[]{"bla", "blub", "Sandwich", "some text"}),
+	new FloatColumn("col3", new float[]{12.78f, 74.21f, 10.6847f, 3.14159f}));
 ```
 As you can see, all *\*Column* constructors can take an array of their corresponding type as an argument which will construct a column comprised of the data in that array.
 **********
@@ -72,11 +73,11 @@ int[] ints = new int[]{21, 22, 23};
 float[] floats = new float[]{57.6f, 58.9f, 59.42f};
 char[] chars = new char[]{'a', 'b', 'c'};
 
-Column col1 = new IntColumn(ints);
-Column col2 = new FloatColumn(floats);
-Column col3 = new CharColumn(chars);
+Column col1 = new IntColumn("col1", ints);
+Column col2 = new FloatColumn("col2", floats);
+Column col3 = new CharColumn("col3", chars);
 
-DataFrame df = new DefaultDataFrame(new String[]{"col1","col2","col3"}, col1, col2, col3);
+DataFrame df = new DefaultDataFrame(col1, col2, col3);
 ```
 Using a NullableDataFrame instead would require you to change your code to look like this:
 ```
@@ -84,11 +85,11 @@ int[] ints = new int[]{21, 22, 23};
 float[] floats = new float[]{57.6f, 58.9f, 59.42f};
 char[] chars = new char[]{'a', 'b', 'c'};
 
-Column col1 = new NullableIntColumn(ints);
-Column col2 = new NullableFloatColumn(floats);
-Column col3 = new NullableCharColumn(chars);
+Column col1 = new NullableIntColumn("col1", ints);
+Column col2 = new NullableFloatColumn("col2", floats);
+Column col3 = new NullableCharColumn("col3", chars);
 
-DataFrame df = new NullableDataFrame(new String[]{"col1","col2","col3"}, col1, col2, col3);
+DataFrame df = new NullableDataFrame(col1, col2, col3);
 ```
 You can probably spot the pattern here. Just add a *Nullable*-prefix to the concrete implementations you want to use in your code. Of course, all *Nullable\*Column* classes also provide a constructor that expects an array of primitive wrapper objects so you can initialize your columns with *null* values.
 
