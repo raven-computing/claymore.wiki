@@ -16,21 +16,18 @@ You can persist any DataFrame to a file. But don't just write the bytes from abo
 ```
 DataFrameSerializer.writeFile("myFile.df", df);
 ```
-The above code will create a file named "myFile.df" which persists your DataFrame to the filesystem. The bytes written to that file are compressed, making it smaller in size. However, because of that you won't be able to open *.df* files in your standard editor and change specific entries of your DataFrame. You can use the [Icecrusher](https://github.com/raven-computing/icecrusher) editor to view and modify any *.df* file. If you need your file to be human readable, consider using a [CSVFileWriter](https://github.com/raven-computing/claymore/wiki/CSV-Files).
-If your DataFrame is relatively large, then writing the entire file might take several seconds. In many cases it's not desirable to perform such heavy operations on the main thread. Therefore both *readFile()* and *writeFile()* provide *parallel\*()* methods which perform the same operation as their non-parallel counterpart, but on a background thread. 
-So if you want to persist your DataFrame in the background, simply call *parallelWriteFile()* instead of *writeFile()*. You can optionally pass a callback to the *parallelWriteFile()* method to get notified when the background operation has finished:
+The above code will create a file named "myFile.df" which persists your DataFrame to the filesystem. The bytes written to that file are compressed, making it smaller in size. However, because of that you won't be able to open *.df* files in your standard editor and change specific entries of your DataFrame. You can use the [Icecrusher](https://github.com/raven-computing/icecrusher) editor to view and modify any *.df* file. If you need your file to be human readable, consider using a [CSVWriter](https://github.com/raven-computing/claymore/wiki/CSV-Files).
+If your DataFrame is relatively large, then writing the entire file might take several seconds. In many cases it's not desirable to perform such heavy operations on the calling thread. Therefore both *readFile()* and *writeFile()* provide *\*Async()* methods which perform the same operation as their non-async counterpart, but on a background thread. 
+So if you want to persist your DataFrame in the background, simply call *writeFileAsync()* instead of *writeFile()*. Asynchronous methods do not block the calling thread and return a *CompletableFuture* which will be completed when the background thread finishes.
 ```
-DataFrameSerializer.parallelWriteFile("myFile.df", df, new ConcurrentWriter(){
-	@Override
-	public void onWritten(File file){
-		//called when finished
-	}
-});
+CompletableFuture<Void> future = DataFrameSerializer.writeFileAsync("myFile.df", df);
+
+//do some work
+
+//wait for the background thread to complete
+future.get();
 ```
-Since *ConcurrentWriter* is a functional interface, you could make the above code a little bit more concise by using lambda expressions:
-```
-DataFrameSerializer.parallelWriteFile("myFile.df", df, (file) -> { });
-```
+When asynchronously writing to a file, the Future's *get()* method returns *null* when completed. Depending on your use case, you may ignore the *Future* object returned by asynchronous methods.
 
 #### Encode to Base64
 
@@ -53,19 +50,16 @@ You can read a *.df* file from the filesystem by calling:
 ```
 DataFrame df = DataFrameSerializer.readFile("myFile.df");
 ```
-If the DataFrame had any column names set when you persisted it, they will be restored, as well as all concrete column types.
-Also, you can perform a read operation in the background. The callback notifies you when the background thread finishes, passing a reference of the DataFrame to the callback argument:
+If the DataFrame had any column names set when you persisted it, they will be restored as well as all concrete column types.
+Also, you can perform a read operation in the background. The Future's *get()* method will return the read DataFrame when comleted:
 ```
-DataFrameSerializer.parallelReadFile("myFile.df", new ConcurrentReader(){
-	@Override
-	public void onRead(DataFrame df){
-		//called when finished
-	}
-});
-```
-or equivalently with lambdas:
-```
-DataFrameSerializer.parallelReadFile("myFile.df", (df) -> { });
+CompletableFuture<DataFrame> future = DataFrameSerializer.readFileAsync("myFile.df");
+
+//do something else
+
+//wait for the background thread to complete
+DataFrame df = future.get();
+
 ```
 
 #### Decode Base64
