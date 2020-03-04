@@ -106,7 +106,7 @@ As shown above, you can then access the argument and other information directly 
 
 ### Executors
 
-If not specified otherwise, the *Runnable* or *Actable* of a FutureAction is executed directly by the thread which manages the timing. For short-running tasks that's completely acceptable, but if one Chronometer has to handle a lot of FutureActions simultaneously or the executed tasks make blocking calls, then that might cause problems for the timing of subsequent FutureActions. In those situations it is favorable to specify an *Executor* which should handle the actual execution of the *Runnable* or *Actable*. It can specified via the *executedBy()* method. The following example illustrates this:
+If not specified otherwise, the *Runnable* or *Actable* of a FutureAction is executed directly by the thread which manages the timing. For short-running tasks that's completely acceptable, but if one Chronometer has to handle a lot of FutureActions simultaneously or the executed tasks make blocking calls, then that might cause problems for the timing of subsequent FutureActions. In those situations it is favorable to specify an *Executor* which should handle the actual execution of the *Runnable* or *Actable*. It can be specified via the *executedBy()* method. The following example illustrates this:
 ```java
 import static java.util.concurrent.TimeUnit.SECONDS;
 
