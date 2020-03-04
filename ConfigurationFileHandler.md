@@ -27,17 +27,17 @@ As you can see, a typical configuration file consits of multiple key-value pairs
 #### Read a *.config* file
 
 To read a *.config* file from the filesystem simply construct a *ConfigurationFileHandler* by passing the file you want to read, either as a *File* object or directly as a *String*, to the constructor. You can then call the *read()* method which will return a *ConfigurationFile* object:
-```
+```java
 ConfigurationFile config = new ConfigurationFileHandler("myFile.config").read();
 ```
 You can then query all of the configurations by first getting the section and then the value you want. For example the following code should print out the configuration value with the key named "*myKey1*" in the "*Global*" section:
-```
+```java
 System.out.println(config.getSection("Global").valueOf("mykey1"));
 ```
 >NOTE: You may have noticed that in the example file shown above, there are duplicate keys. This is no problem as long as they are in a different section.
 
 You may change a specific configuration by calling the *set()* method on a *Section*. For example:
-```
+```java
 config.getSection("Local").set("myKey1", "myNewValue");
 ```
 This will change the configuration value with the key "*myKey1*" in the "*Local*" section to "*myNewValue*". Please note that if there is no configuration entry for the specified key, it will be added to the end of that section.
@@ -46,7 +46,7 @@ This will change the configuration value with the key "*myKey1*" in the "*Local*
 
 You may want to persist a *ConfigurationFile* object to a file after you have set or added a configuration.
 Simply call the *write()* method of the *ConfigurationFileHandler* and pass the *ConfigurationFile* object you want to persist as an argument:
-```
+```java
 new ConfigurationFileHandler("myFile.config").write(config);
 ```
 The entire structure and all comments are preserved when writing to a file.
