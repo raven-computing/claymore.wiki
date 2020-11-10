@@ -1,6 +1,6 @@
 # DataFrames
 
-A DataFrame is a two-dimensional (sort of like a matrix), size-mutable data structure with labeled columns. But unlike matrices, DataFrames can hold columns of different types. Because the JDK doesn't have DataFrames built-in, the Claymore library provides two core implementations:
+A DataFrame is a two-dimensional, table-like, size-mutable data structure with labeled columns. DataFrames can hold columns of different types. Because the JDK doesn't have DataFrames built-in, the Claymore library provides two core implementations:
 * DefaultDataFrame
 * NullableDataFrame
 
@@ -14,11 +14,11 @@ All DataFrame versions override the *toString()* method from *Object*. For learn
 For serializing and deserializing DataFrames you should use a [DataFrameSerializer](https://github.com/raven-computing/claymore/wiki/DataFrameSerializer).
 
 Let's take a look at a quick example:
-```
+```java
 DataFrame df = new DefaultDataFrame();
 ```
 The above code will construct an empty non-nullable DataFrame. It has no columns. You could do the following to add a couple of labeled columns:
-```
+```java
 df.addColumn(new IntColumn("col1"));
 df.addColumn(new StringColumn("col2"));
 df.addColumn(new FloatColumn("col3"));
@@ -26,18 +26,18 @@ df.addColumn(new FloatColumn("col3"));
 Obviously, the argument to *addColumn()* is the column to add, and the argument to the constructor of each concrete column type is the name by which you wish to reference that column when performing queries etc.
 
 So far, so good. But our DataFrame is still empty and since an empty DataFrame is not particularly useful, let's add a couple of rows to it:
-```
-df.addRow(new Object[]{222, "bla", 12.78f});
-df.addRow(new Object[]{333, "blub", 74.21f});
-df.addRow(new Object[]{444, "Sandwich", 10.6847f});
-df.addRow(new Object[]{555, "some text", 3.14159f});
+```java
+df.addRow(222, "bla", 12.78f);
+df.addRow(333, "blub", 74.21f);
+df.addRow(444, "Sandwich", 10.6847f);
+df.addRow(555, "some text", 3.14159f);
 ```
 Now your DataFrame actually holds some data. You can go ahead and perform a query. For example:
-```
+```java
 System.out.println(df.getString("col2", 2));
 ```
 This should print out "Sandwich" on your console. We had to call *getString()* because the column named "col2" is a *StringColumn*. There are getters and setters for all other primitives as well and they follow the same pattern. For example, let's change the value *555* in the above DataFrame to something else:
-```
+```java
 df.setInt("col1", 3, 10);
 ```
 This will set the integer value of the "*col1*"column at the (row) index *3* to the value *10*. You can convince yourself of that change by printing out the entire DataFrame with `System.out.println(df)`. The output should look like this:
@@ -50,48 +50,40 @@ _| col1 col2      col3
 
 ```
 Sometimes you need to know how many columns or rows your DataFrame currently has. The following example will simply print out the number of rows and columns of your DataFrame:
-```
+```java
 System.out.println(df.rows());
 System.out.println(df.columns());
 ```
 
 Because a column is just a vector of things, we could have created the exact same DataFrame through a constructor like this:
-```
+```java
 DataFrame df = new DefaultDataFrame(
-	new IntColumn("col1", new int[]{222, 333, 444, 555}),
-	new StringColumn("col2", new String[]{"bla", "blub", "Sandwich", "some text"}),
-	new FloatColumn("col3", new float[]{12.78f, 74.21f, 10.6847f, 3.14159f}));
+        Column.create("col1", 222, 333, 444, 555),
+        Column.create("col2", "bla", "blub", "Sandwich", "some text"),
+        Column.create("col3", 12.78f, 74.21f, 10.6847f, 3.14159f));
 ```
-As you can see, all *\*Column* constructors can take an array of their corresponding type as an argument which will construct a column comprised of the data in that array.
+As you can see, the *Column* class has static methods which can take an array of their corresponding type as an argument which will construct a column comprised of the data in that array. The first argument to the *Column.create()* method is the name of the column to create. Because each column can only hold data of a specific type, all data values must be of the same type.
 **********
 
 ### Using Null Values
 
 If you ever require your DataFrame to hold *null* values, you can simply change the used implementation to a *NullableDataFrame*. If you constructed your DataFrame manually, you must also change the concrete implementation of all columns used. For example, imagine you create a DefaultDataFrame like this:
-```
-int[] ints = new int[]{21, 22, 23};
-float[] floats = new float[]{57.6f, 58.9f, 59.42f};
-char[] chars = new char[]{'a', 'b', 'c'};
-
-Column col1 = new IntColumn("col1", ints);
-Column col2 = new FloatColumn("col2", floats);
-Column col3 = new CharColumn("col3", chars);
+```java
+Column col1 = Column.create("col1", 21, 22, 23);
+Column col2 = Column.create("col2", 57.6f, 58.9f, 59.42f);
+Column col3 = Column.create("col3", 'a', 'b', 'c');
 
 DataFrame df = new DefaultDataFrame(col1, col2, col3);
 ```
 Using a NullableDataFrame instead would require you to change your code to look like this:
-```
-int[] ints = new int[]{21, 22, 23};
-float[] floats = new float[]{57.6f, 58.9f, 59.42f};
-char[] chars = new char[]{'a', 'b', 'c'};
-
-Column col1 = new NullableIntColumn("col1", ints);
-Column col2 = new NullableFloatColumn("col2", floats);
-Column col3 = new NullableCharColumn("col3", chars);
+```java
+Column col1 = Column.nullable("col1", 21, 22, 23);
+Column col2 = Column.nullable("col2", 57.6f, 58.9f, 59.42f);
+Column col3 = Column.nullable("col3", 'a', 'b', 'c');
 
 DataFrame df = new NullableDataFrame(col1, col2, col3);
 ```
-You can probably spot the pattern here. Just add a *Nullable*-prefix to the concrete implementations you want to use in your code. Of course, all *Nullable\*Column* classes also provide a constructor that expects an array of primitive wrapper objects so you can initialize your columns with *null* values.
+You can probably spot the pattern here. Just change the *Column.create()* method to *Column.nullable()*. Of course, when creating nullable columns you can provide an array of primitive wrapper objects so you can initialize your columns with *null* values.
 
 > NOTE: You can also change the type of your DataFrame at runtime by calling the static utility method `DataFrame.convert()`. See Javadocs for details.
 
@@ -99,34 +91,35 @@ You can probably spot the pattern here. Just add a *Nullable*-prefix to the conc
 
 The DataFrame interface specifies various ways to search for specific content in your DataFrame. 
 Use the *indexOf()* method to find the row index of the specified element. You can also use a regular expression as the search term. The following example will return the row index of the first e-mail in a column named "*email*" that ends with "*@gmail.com*":
-```
+```java
 int index = df.indexOf("email", "^[\\w.]+@gmail\\.com$");
 ```
 The *indexOf()* method searches from 0...n (n=number of rows). Therefore the complexity of this operation is O(n). You can also specify an index from which to start searching. For example:
-```
+```java
 int index = df.indexOf("email", 15, "^[\\w.]+@gmail\\.com$");
 ```
 will search from index *15* until the end.
 Alternatively, you can get the indices of all occurrences of your search term in one go:
-```
+```java
 int[] indices = df.indexOfAll("email", "^[\\w.]+@gmail\\.com$");
 ```
 
 Additionally, there is the option to get a sub-DataFrame that holds all columns of the original but only those rows which have the specified search term in the specified column. For example, the following code will return a sub-DataFrame holding all rows that have an e-mail address ending with "*@gmail.com*" in the "*email*" column:
-```
+```java
 DataFrame gmail = df.filter("email", "^[\\w.]+@gmail\\.com$");
 ```
 
-### Minimum, Maximum and Average
+### Minimum, Maximum, Average, Median and Sum
 
-For any column holding numerical data, you can compute the average, the minimum and the maximum of all values within that column. For example, let's say that you have a DataFrame with a column named "*age*". You could get the average age by calling:
-```
+For any column holding numerical data, you can compute the average, the median, the sum, the minimum and the maximum of all values within that column. For example, let's say that you have a DataFrame with a column named "*age*". You could get the average age by calling:
+```java
 double avg = df.average("age");
 ```
-In order to support computation of columns holding *double* values, *minimum()*, *maximum()* and *average()* methods always return a *double*. If the "*age*" column in the above example was holding *int* values, you could safely cast the value returned by *minimum()* and *maximum()* to an *int*:
-```
+In order to support computation of columns holding *double* values, *minimum()*, *maximum()*, *average()*, *median()* and *sum()* methods always return a *double*. If the "*age*" column in the above example was holding *int* values, you could safely cast the value returned by those methods to an *int*:
+```java
 int min = (int) df.minimum("age");
 int max = (int) df.maximum("age");
+int sum = (int) df.sum("age");
 ```
 
 ### Sorting
@@ -144,7 +137,7 @@ _| id  name           age
 4| 104 Glenn Quagmire 34
 ```
 You may want to sort all people by their age. Simply call *sortBy()* and specify the column:
-```
+```java
 df.sortBy("age");
 ```
 After the sort operation, the above DataFrame will look like this:
@@ -156,22 +149,23 @@ _| id  name           age
 3| 101 Peter Griffin  39
 4| 103 Joe Swanson    43 
 ```
+The *sortBy()* method is simply a shortcut for the *sortAscendingBy()* method, which sorts the DataFrame in ascending order. Naturally, you can also sort the DataFrame in descending order by calling *sortDescendingBy()*.
 
 ### Cloning
 
 Every DataFrame implements the *Cloneable* interface. Because of that you can copy an entire DataFrame by doing:
+```java
+DataFrame clone = df.clone();
 ```
-DataFrame clone = (DataFrame) df.clone();
-```
-Alternatively, you can call the static utility method *DataFrame.copyOf()* which performs the same operation:
-```
-DataFrame clone = DataFrame.copyOf(df);
+Alternatively, you can call the static utility method *DataFrame.copy()* which performs the same operation:
+```java
+DataFrame clone = DataFrame.copy(df);
 ```
 
 ### Iterating over Columns in a DataFrame
 
 Because *DataFrame* implements the *Iterable* interface, you can use any DataFrame in a for-each-loop. For example, this is how to iterate over all columns in a DataFrame:
-```
+```java
 for(Column col : df){
 	//do stuff
 }
@@ -184,7 +178,7 @@ Sometimes you may want to use a DataFrame with a static column structure. Static
 Basically, with this feature you can declare your own class that should represent a row for your static DataFrame. This makes working with rows a bit neater because you won't have to deal with arrays of Objects anymore. Additionally, you can also construct a new DataFrame based on the structure of your custom class, which overall reduces code.
 
 So let's take a look at a quick example. Imagine you want to have a DataFrame that holds data about different people like in the example of Sorting. Again, if you don't plan to add, remove or insert any columns at runtime, then your DataFrame is considered static and you could quickly write a custom class representing a row in that particular DataFrame. That class may look like this:
-```
+```java
 public class FamilyGuy implements Row {
 
 	@RowItem("id")
@@ -209,20 +203,20 @@ The *RowItem* annotation has only one attribute which lets you specify the name 
 An important thing to note is that you must always write the default no-arguments constructor. Of course, in most cases it makes sense to also write getters and setters for your members but that's not necessarily required by this feature.
 
 Now you can for example add a row to your DataFrame like this:
-```
+```java
 df.addRow(myGuy);
 ```
 
 where *myGuy* is an instance of the *FamilyGuy* class we just wrote.
 Getting a row from our DataFrame will now also return an instance of *FamilyGuy* with all annotated fields already set.
-```
-FamilyGuy guy = df.getRowAt(0, FamilyGuy.class);
+```java
+FamilyGuy guy = df.getRow(0, FamilyGuy.class);
 ```
 
-will return the row at index 0 as a *FamilyGuy* object.
+will return the row at index 0 (the first row) as a *FamilyGuy* object.
 
 If you want a DataFrame with the appropriate column structure created for you, then you can use a specific constructor which infers that column structure from the annotated fields in your custom class. In the above example we could have created the DataFrame like this:
-```
+```java
 DataFrame df = new DefaultDataFrame(FamilyGuy.class);
 ```
 
