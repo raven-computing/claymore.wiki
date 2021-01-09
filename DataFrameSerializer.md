@@ -2,7 +2,7 @@
 
 Serialization support for DataFrames is provided and implemented by the *DataFrameSerializer* class. It is responsible for both serializing and deserializing DataFrames.
 
-> Note: For serialization it is recommended to use the static functions provided by the *DataFrame* interface instead of directly calling the functions of the *DataFrameSerializer* class.
+> NOTE: For serialization it is recommended to use the static functions provided by the *DataFrame* interface instead of directly calling the functions of the *DataFrameSerializer* class.
 
 ## Serialization
 
