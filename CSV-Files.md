@@ -1,6 +1,6 @@
 # CSVReader & CSVWriter
 
-CSV (**C**omma **S**eparated **V**alues) is a very widespread file format. The content of such files can be easily represented with DataFrames. If you don't know what a DataFrame is, read [this](https://github.com/raven-computing/claymore/wiki/DataFrames) first.
+CSV (**C**omma **S**eparated **V**alues) is a very widespread file format. The content of such files can be easily represented with DataFrames. If you don't know what a DataFrame is, read [this](https://www.raven-computing.com/docs/dataframe/?language=java#sec-what-are-dataframes) first.
 To make working with CSV-files easy, the *io-package* provides the *CSVReader* and *CSVWriter* classes.
 
 ## Reading CSV-files
